@@ -1,17 +1,19 @@
 // Maps any status / severity / risk / result string to a coloured badge.
+// Severity and risk levels share one palette across the app (chips, donut, KPI icons).
 const CLASS_BY_VALUE = {
   // success
-  PASS: 'ok', OK: 'ok', COMPLETED: 'ok', SAFE: 'ok', VALIDATED: 'ok', MERGED: 'ok', PR_CREATED: 'ok', NONE: 'ok',
-  // in progress / not decided
-  PENDING: 'neutral', RUNNING: 'neutral', INGESTING: 'neutral', READY: 'ok', UNKNOWN: 'neutral', SKIPPED: 'neutral', UNCHECKED: 'neutral',
-  VALIDATING: 'neutral', PROPOSED: 'info', CLOSED: 'neutral',
+  PASS: 'ok', OK: 'ok', COMPLETED: 'ok', SAFE: 'ok', VALIDATED: 'ok', MERGED: 'ok', PR_CREATED: 'ok', NONE: 'ok', READY: 'ok', USED: 'ok',
+  // in progress
+  RUNNING: 'running', INGESTING: 'running', VALIDATING: 'running',
+  // not decided / informational
+  PENDING: 'neutral', UNKNOWN: 'neutral', SKIPPED: 'neutral', UNCHECKED: 'neutral', CLOSED: 'neutral',
+  PROPOSED: 'info', DRAFT: 'info', OPEN: 'info', IMPORT: 'info', REQUIRE: 'info',
   // needs attention
-  PARTIAL: 'warn', PARTIALLY_VALIDATED: 'warn', UNAVAILABLE: 'warn', MEDIUM: 'warn', VALIDATION_FAILED: 'warn',
+  PARTIAL: 'warn', PARTIALLY_VALIDATED: 'warn', UNAVAILABLE: 'warn', VALIDATION_FAILED: 'warn',
   // bad
-  FAIL: 'danger', FAILED: 'danger', VULNERABLE: 'danger', HIGH: 'danger',
-  CRITICAL: 'critical',
-  // informational
-  LOW: 'info', DRAFT: 'info', OPEN: 'info',
+  FAIL: 'danger', FAILED: 'danger', VULNERABLE: 'danger',
+  // severity / risk levels
+  CRITICAL: 'sev-critical', HIGH: 'sev-high', MEDIUM: 'sev-medium', LOW: 'sev-low',
 }
 
 export function badgeClass(value) {
@@ -19,10 +21,20 @@ export function badgeClass(value) {
   return CLASS_BY_VALUE[String(value).toUpperCase()] || 'neutral'
 }
 
-export default function StatusBadge({ value, fallback = '—', title }) {
-  const text = value === null || value === undefined || value === '' ? fallback : String(value)
+// "PARTIALLY_VALIDATED" → "Partially validated"; short codes such as "OK" or "PR" stay as they are.
+export function humanize(value) {
+  const text = String(value)
+  if (!/^[A-Z0-9_]+$/.test(text) || text.length <= 2) return text
+  const words = text.toLowerCase().split('_').filter(Boolean)
+  const out = words.map((w) => (w === 'pr' || w === 'ai' || w === 'osv' ? w.toUpperCase() : w)).join(' ')
+  return out.charAt(0).toUpperCase() + out.slice(1)
+}
+
+export default function StatusBadge({ value, fallback = '—', title, raw = false }) {
+  const empty = value === null || value === undefined || value === ''
+  const text = empty ? fallback : raw ? String(value) : humanize(value)
   return (
-    <span className={`badge ${badgeClass(value)}`} title={title}>
+    <span className={`badge ${badgeClass(value)}`} title={title || (empty ? undefined : String(value))}>
       {text}
     </span>
   )

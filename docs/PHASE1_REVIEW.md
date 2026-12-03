@@ -55,7 +55,7 @@ nodes) so that step 2 registers it fresh during the review — keep repository #
 
 ## The demo (about 8–10 minutes)
 
-Open **http://localhost:4173**. The header reads *Agentic AI for Secure Software Supply Chains · Phase 1*.
+Open **http://localhost:4173/dashboard** (the address bar root shows the welcome page; its *Open dashboard* button leads to the same place). The sidebar reads *Phase-1 build*.
 
 1. **Dashboard.** Counters (repositories, analyses, dependencies, vulnerable dependencies, findings),
    findings by risk level, recent analyses, high-risk findings. *"Everything on this page comes from

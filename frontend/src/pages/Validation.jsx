@@ -67,7 +67,7 @@ export default function Validation() {
   return (
     <div>
       <p className="crumbs">
-        <Link to="/">Dashboard</Link> › <Link to={`/remediations/${v.remediation_id}`}>Remediation #{v.remediation_id}</Link> › Validation #{v.validation_id}
+        <Link to="/dashboard">Dashboard</Link> <span>/</span> <Link to={`/remediations/${v.remediation_id}`}>Remediation #{v.remediation_id}</Link> <span>/</span> Validation #{v.validation_id}
       </p>
       <div className="page-head">
         <h1>Validation #{v.validation_id}</h1>

@@ -8,6 +8,7 @@ from app.models.finding import Finding
 from app.models.pull_request import PullRequest
 from app.models.remediation import Remediation
 from app.models.repository import Repository
+from app.models.user import User
 from app.models.validation import Validation
 from app.models.vulnerability import Vulnerability
 
@@ -21,6 +22,7 @@ __all__ = [
     "PullRequest",
     "Remediation",
     "Repository",
+    "User",
     "Validation",
     "Vulnerability",
 ]

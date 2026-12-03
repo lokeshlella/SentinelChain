@@ -9,11 +9,12 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.openapi import FEATURE_KEY
 from app.core.config import Settings, get_settings
-from app.core.exceptions import FeatureNotEnabledError
+from app.core.exceptions import AuthenticationError, FeatureNotEnabledError
 from app.core.features import current_phase, feature_enabled
 from app.core.logging import get_stage_logger
 from app.db.session import get_db, get_session_factory
@@ -31,6 +32,36 @@ log = get_stage_logger("API")
 
 DbDep = Depends(get_db)
 SettingsDep = Depends(get_settings)
+
+# "Authorize" in /docs; auto_error=False so a missing header becomes our own 401 message.
+bearer_scheme = HTTPBearer(auto_error=False, description="Access token from POST /api/auth/login")
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = DbDep,
+    settings: Settings = SettingsDep,
+):
+    """The user whose bearer token came with the request (401 without a valid one)."""
+    from app.services.auth import AuthService
+
+    if credentials is None or not credentials.credentials:
+        raise AuthenticationError("Sign in to continue.", details={"reason": "missing_token"})
+    return AuthService(db, settings).user_from_token(credentials.credentials)
+
+
+def require_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = DbDep,
+    settings: Settings = SettingsDep,
+):
+    """Router guard: a signed-in user when AUTH_REQUIRED is on; open access when it is off."""
+    if not settings.auth_required:
+        return None
+    return get_current_user(credentials, db, settings)
+
+
+CurrentUserDep = Depends(get_current_user)
 
 
 FEATURE_LABELS = {

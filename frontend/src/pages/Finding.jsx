@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { api, apiUrl } from '../api/client.js'
+import { api, openApiDocument } from '../api/client.js'
 import Section from '../components/Section.jsx'
 import Table from '../components/Table.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
@@ -22,8 +22,8 @@ function FactList({ items, empty = 'None recorded.' }) {
         const isInference = /^INFERENCE:/i.test(text)
         return (
           <li key={i} className={isFact ? 'fact' : isInference ? 'inference' : ''}>
-            {isFact && <span className="tag fact">FACT</span>}
-            {isInference && <span className="tag inference">INFERENCE</span>}
+            {isFact && <span className="tag fact">Fact</span>}
+            {isInference && <span className="tag inference">Inference</span>}
             {text.replace(/^(FACT|INFERENCE):\s*/i, '')}
           </li>
         )
@@ -50,8 +50,8 @@ function ReportView({ findingId }) {
       subtitle="Generated from stored facts, AI reasoning and validation results. Sections keep observed facts separate from inferences."
       actions={
         <>
-          <a className="btn" href={apiUrl(`/findings/${findingId}/report?format=markdown`)} target="_blank" rel="noreferrer">Open markdown ↗</a>
-          <a className="btn" href={apiUrl(`/findings/${findingId}/report?format=json`)} target="_blank" rel="noreferrer">Open JSON ↗</a>
+          <button type="button" className="btn" onClick={() => openApiDocument(`/findings/${findingId}/report?format=markdown`, 'text/markdown').catch(setError)}>Open markdown</button>
+          <button type="button" className="btn" onClick={() => openApiDocument(`/findings/${findingId}/report?format=json`, 'application/json').catch(setError)}>Open JSON</button>
           <button type="button" className="btn" onClick={() => setOpen((v) => !v)}>{open ? 'Hide report' : 'View report'}</button>
         </>
       }
@@ -160,7 +160,7 @@ export default function Finding() {
   return (
     <div>
       <p className="crumbs">
-        <Link to="/">Dashboard</Link> › <Link to={`/repositories/${finding.repository?.repository_id ?? dep.repository_id}`}>Repository{finding.repository?.name ? ` ${finding.repository.name}` : ` #${dep.repository_id ?? '?'}`}</Link> › <Link to={`/analyses/${finding.analysis_id}`}>Analysis #{finding.analysis_id}</Link> › Finding #{finding.finding_id}
+        <Link to="/dashboard">Dashboard</Link> <span>/</span> <Link to={`/repositories/${finding.repository?.repository_id ?? dep.repository_id}`}>{finding.repository?.name || `Repository #${dep.repository_id ?? '?'}`}</Link> <span>/</span> <Link to={`/analyses/${finding.analysis_id}`}>Analysis #{finding.analysis_id}</Link> <span>/</span> Finding #{finding.finding_id}
       </p>
       <div className="page-head">
         <h1>Finding #{finding.finding_id}: <span className="mono">{pkgLabel(dep)}</span> — {vuln.identifier || 'vulnerability'}</h1>
@@ -401,7 +401,7 @@ export default function Finding() {
 
       {features.reports && <ReportView findingId={id} />}
 
-      <p><Link to={`/analyses/${finding.analysis_id}`}>← Back to analysis #{finding.analysis_id}</Link></p>
+      <p><Link to={`/analyses/${finding.analysis_id}`}>Back to analysis #{finding.analysis_id}</Link></p>
     </div>
   )
 }

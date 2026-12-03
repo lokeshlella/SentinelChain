@@ -9,6 +9,7 @@ import ErrorBox from '../components/ErrorBox.jsx'
 import KeyValue from '../components/KeyValue.jsx'
 import JsonBlock from '../components/JsonBlock.jsx'
 import StageTracker from '../components/StageTracker.jsx'
+import KnowledgeGraphMap from '../components/KnowledgeGraphMap.jsx'
 import { useFeatures } from '../features.jsx'
 import { pipelineDescription } from '../utils/features.js'
 import { fmtDate, fmtDuration, isActive } from '../utils/format.js'
@@ -19,7 +20,7 @@ function GraphView({ repositoryId }) {
   const [graph, setGraph] = useState(null)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
 
   useEffect(() => {
     if (!open || graph) return
@@ -52,7 +53,7 @@ function GraphView({ repositoryId }) {
       subtitle="Nodes and relationships stored in Neo4j for this repository (Repository → Component / Dependency → Vulnerability)."
       actions={<button type="button" className="btn" onClick={() => setOpen((v) => !v)}>{open ? 'Hide graph' : 'Show graph'}</button>}
     >
-      {!open && <p className="muted">Click "Show graph" to load the nodes and edges.</p>}
+      {!open && <p className="muted">The graph is hidden. Choose "Show graph" to draw it again.</p>}
       {open && loading && <Loading text="Loading graph…" />}
       {open && error && <ErrorBox error={error} title="Could not load the graph" />}
       {open && graph && !graph.available && <div className="alert info">{graph.message || 'Knowledge graph unavailable.'}</div>}
@@ -62,13 +63,16 @@ function GraphView({ repositoryId }) {
             columns={4}
             items={[
               { label: 'Nodes', value: (graph.nodes || []).length },
-              { label: 'Edges', value: (graph.edges || []).length },
+              { label: 'Relationships', value: (graph.edges || []).length },
               { label: 'Components', value: graph.stats?.components },
               { label: 'Dependencies', value: graph.stats?.dependencies },
-              { label: 'Vulnerabilities', value: graph.stats?.vulnerabilities },
+              { label: 'Advisories', value: graph.stats?.vulnerabilities },
               { label: 'Truncated', value: graph.truncated ? 'yes' : 'no' },
             ]}
           />
+          <KnowledgeGraphMap graph={graph} />
+          <details className="kg-tables">
+            <summary>Node and relationship tables</summary>
           {Object.keys(byType).map((type) => (
             <div key={type}>
               <h3>{type} nodes ({byType[type].length})</h3>
@@ -97,11 +101,12 @@ function GraphView({ repositoryId }) {
             rowKey={(e, i) => `${e.source}-${e.type}-${e.target}-${i}`}
             columns={[
               { key: 'source', label: 'Source', render: (e) => <span className="mono">{labelById[e.source] || e.source}</span> },
-              { key: 'type', label: 'Relationship', render: (e) => <StatusBadge value={e.type} /> },
+              { key: 'type', label: 'Relationship', render: (e) => <StatusBadge value={e.type} raw /> },
               { key: 'target', label: 'Target', render: (e) => <span className="mono">{labelById[e.target] || e.target}</span> },
             ]}
           />
           <JsonBlock title="Raw graph JSON" data={graph} />
+          </details>
         </>
       )}
     </Section>
@@ -181,7 +186,7 @@ export default function Repository() {
     setDeleteBusy(true)
     try {
       await api.delete(`/repositories/${id}`)
-      navigate('/')
+      navigate('/repositories')
     } catch (e) {
       setError(e)
       setDeleteBusy(false)
@@ -201,7 +206,7 @@ export default function Repository() {
 
   return (
     <div>
-      <p className="crumbs"><Link to="/">Dashboard</Link> › Repository #{repo.repository_id}</p>
+      <p className="crumbs"><Link to="/dashboard">Dashboard</Link> <span>/</span> <Link to="/repositories">Repositories</Link> <span>/</span> {repo.name || `Repository #${repo.repository_id}`}</p>
       <div className="page-head">
         <h1>{repo.name || `Repository #${repo.repository_id}`}</h1>
         <div className="badges">
