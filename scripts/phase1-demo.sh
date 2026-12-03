@@ -54,6 +54,8 @@ backend_env() {
   export DATABASE_URL="postgresql+psycopg://sentinel:sentinel@localhost:5432/$DB_NAME"
   export REPOSITORY_WORKSPACE="$WORKSPACE"
   export APP_ENV=development
+  # The Phase-1 build predates user accounts: no sign-in, and this script's curl calls need no token.
+  export AUTH_REQUIRED=false
 }
 
 # JSON field from stdin, e.g. `curl ... | json phase` or `json "features.ai"`. Prints "" when absent.
@@ -321,7 +323,7 @@ cmd_start() {
   keep_awake
   preflight
   urls
-  [ -n "${DEMO_NO_OPEN:-}" ] || open "$WEB" 2>/dev/null || true
+  [ -n "${DEMO_NO_OPEN:-}" ] || open "$WEB/dashboard" 2>/dev/null || true
 }
 
 cmd_prepare() {

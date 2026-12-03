@@ -32,6 +32,12 @@ class ConflictError(SentinelError):
     status_code = 409
 
 
+class AuthenticationError(SentinelError):
+    """Missing, invalid or expired credentials (wrong password, bad or expired token)."""
+
+    status_code = 401
+
+
 class ExternalServiceError(SentinelError):
     """An optional external service (OSV, Ollama, Neo4j, Docker, GitHub) failed."""
 

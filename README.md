@@ -56,7 +56,9 @@ npm install
 npm run dev                     # http://localhost:5173 (proxies /api to :8000)
 ```
 
-Open http://localhost:5173 (dashboard) and http://localhost:8000/docs (OpenAPI).
+Open http://localhost:5173, choose **Create account** (the first visit has no users yet) and you
+land on the dashboard. The API documentation is at http://localhost:8000/docs (use **Authorize** with
+the `access_token` from `POST /api/auth/login`).
 `GET http://localhost:8000/api/health` reports the status of PostgreSQL, Neo4j, Ollama,
 Docker and GitHub configuration.
 
@@ -82,6 +84,9 @@ docker compose --profile full up --build
 | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Local LLM endpoint and model name (never hard-coded in code) |
 | `OLLAMA_TIMEOUT`, `AI_MAX_FINDINGS_PER_ANALYSIS` | LLM call timeout; cap on findings analysed per run |
 | `GITHUB_TOKEN` | Optional. Enables private clones and draft PR creation (`/api/health` verifies it) |
+| `AUTH_REQUIRED` | `true` (default): the dashboard and every `/api` route except health, features and `/api/auth` need a signed-in user. `false` for scripted single-user setups |
+| `AUTH_SECRET_KEY` | Signs access tokens (HS256). Optional: when empty a random key is generated once into `<REPOSITORY_WORKSPACE>/.auth-secret` |
+| `AUTH_TOKEN_TTL_MINUTES` | Lifetime of a sign-in (default 720) |
 | `API_KEY` | Optional. When set, `/api` requests need `X-API-Key` (frontend: `VITE_API_KEY`) |
 | `REPOSITORY_WORKSPACE` | Directory for clones, working copies, sandbox logs (default `./workspace`) |
 | `DOCKER_TIMEOUT`, `DOCKER_PYTHON_IMAGE`, `DOCKER_NODE_IMAGE` | Sandbox limits and base images |

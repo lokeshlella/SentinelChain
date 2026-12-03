@@ -123,9 +123,9 @@ export default function Remediation() {
   return (
     <div>
       <p className="crumbs">
-        <Link to="/">Dashboard</Link>
-        {finding.analysis_id ? <> › <Link to={`/analyses/${finding.analysis_id}`}>Analysis #{finding.analysis_id}</Link></> : null}
-        {' '}› <Link to={`/findings/${rem.finding_id}`}>Finding #{rem.finding_id}</Link> › Remediation #{rem.remediation_id}
+        <Link to="/dashboard">Dashboard</Link>
+        {finding.analysis_id ? <> <span>/</span> <Link to={`/analyses/${finding.analysis_id}`}>Analysis #{finding.analysis_id}</Link></> : null}
+        {' '}<span>/</span><Link to={`/findings/${rem.finding_id}`}>Finding #{rem.finding_id}</Link> <span>/</span> Remediation #{rem.remediation_id}
       </p>
       <div className="page-head">
         <h1>Remediation #{rem.remediation_id}{dep.package_name ? <>: <span className="mono">{pkgLabel(dep)}</span></> : null}</h1>

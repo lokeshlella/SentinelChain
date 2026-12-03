@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { aiSummary } from './format.js'
+import { aiSummary, countByRisk, currentFindings, isImported, snapshotAnalysisIds } from './format.js'
 
 // The shape the backend writes since audit F-19 (taken from a real analysis run).
 const CURRENT = {
@@ -53,4 +53,24 @@ test('a missing or malformed summary reports no counters', () => {
     assert.equal(ai.attempted, undefined)
     assert.equal(ai.note, null)
   }
+})
+
+test('current findings come from each repository\'s newest completed analysis', () => {
+  const analyses = [
+    { analysis_id: 1, repository_id: 1, status: 'COMPLETED' },
+    { analysis_id: 3, repository_id: 1, status: 'COMPLETED' },
+    { analysis_id: 4, repository_id: 1, status: 'RUNNING' },
+    { analysis_id: 2, repository_id: 2, status: 'FAILED' },
+  ]
+  assert.deepEqual([...snapshotAnalysisIds(analyses)], [3])
+  const findings = [
+    { finding_id: 1, analysis_id: 1, risk_level: 'HIGH' },
+    { finding_id: 2, analysis_id: 3, risk_level: 'LOW', affected_components: ['src'] },
+    { finding_id: 3, analysis_id: 3, risk_level: 'CRITICAL', affected_components: [] },
+  ]
+  const current = currentFindings(findings, analyses)
+  assert.deepEqual(current.map((f) => f.finding_id), [3, 2])
+  assert.deepEqual(countByRisk(current), { CRITICAL: 1, LOW: 1 })
+  assert.equal(isImported(current[0]), false)
+  assert.equal(isImported(current[1]), true)
 })

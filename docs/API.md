@@ -3,9 +3,12 @@
 Base URL: `http://localhost:8000/api` — interactive documentation at `http://localhost:8000/docs`
 (OpenAPI / Swagger UI) and `/redoc`.
 
-Authentication is optional: when `API_KEY` is set in `.env`, every `/api` request except the
-health endpoints must send it as `X-API-Key` (or `?api_key=`); the frontend reads
-`VITE_API_KEY`. Leave it unset for a local single-user setup.
+Authentication: users sign up and sign in through `/api/auth` (passwords are stored as salted
+PBKDF2-SHA256 hashes) and receive a signed access token (JWT, HS256). While `AUTH_REQUIRED=true`
+(the default) every `/api` route except `/health*`, `/features` and `/auth/*` needs
+`Authorization: Bearer <access_token>`; set `AUTH_REQUIRED=false` for scripted single-user setups.
+Independently, when `API_KEY` is set in `.env`, every `/api` request except the health endpoints must
+also send it as `X-API-Key` (or `?api_key=`).
 
 All errors share one shape:
 
@@ -19,6 +22,7 @@ All errors share one shape:
 | 404 | `NotFoundError` | unknown id |
 | 409 | `ConflictError` | duplicate repository, analysis already running, PR on a failed validation |
 | 422 | `UnsupportedProjectError` / request validation | no supported dependency files, malformed body |
+| 401 | `AuthenticationError` | no, invalid or expired bearer token (`AUTH_REQUIRED=true`), or a wrong email/password at sign-in |
 | 401 | `Unauthorized` | `API_KEY` is configured and the request carried no/invalid `X-API-Key` |
 | 502 | `ExternalServiceError` | an external service failed in a way that blocks the request |
 | 502 | (PullRequest body) | `POST …/pull-request`: GitHub refused (auth/push/API); the record with `error_message` and manual instructions is returned |
@@ -37,6 +41,18 @@ remediation (registry + OSV + LLM), on-demand AI and sandbox validation are all 
 |---|---|---|
 | GET | `/health` | Status of PostgreSQL, Neo4j, Ollama (model present), Docker, GitHub token (presence **and** validity via `GET /user`) |
 | GET | `/health/live` | Liveness probe |
+
+## Accounts
+
+| Method | Path | Body | Description |
+|---|---|---|---|
+| GET | `/auth/config` | | `{"auth_required": bool}`: whether the other routes need a bearer token |
+| POST | `/auth/register` | `{"full_name", "email", "password"}` | Create an account and sign in. `201` with `{access_token, token_type, expires_in, expires_at, user}`. `400` for an invalid name/email/password (8+ characters with a letter and a number), `409` for an email that is already registered |
+| POST | `/auth/login` | `{"email", "password"}` | Sign in. `200` with the same body as register; `401` "Incorrect email or password." for any wrong combination |
+| GET | `/auth/me` | | The signed-in user (always needs a bearer token) |
+
+Tokens expire after `AUTH_TOKEN_TTL_MINUTES` (default 720). They are signed with `AUTH_SECRET_KEY`, or
+with a random key generated once into `<REPOSITORY_WORKSPACE>/.auth-secret` when it is not set.
 
 ## Dashboard
 
@@ -114,6 +130,11 @@ can still be opened (the PR body states that the change is not behaviourally ver
 ## Typical workflow with curl
 
 ```bash
+# 0. sign in (or POST /api/auth/register the first time) and keep the token for every request
+TOKEN=$(curl -s -X POST localhost:8000/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"email": "you@example.com", "password": "your-password"}' | jq -r .access_token)
+alias curl='curl -H "Authorization: Bearer $TOKEN"'
+
 # 1. register the demo project (local) — or a GitHub URL
 curl -s -X POST localhost:8000/api/repositories -H 'Content-Type: application/json' \
   -d '{"source_url": "'"$PWD"'/examples/demo-project"}'

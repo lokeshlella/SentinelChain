@@ -40,6 +40,23 @@ class Settings(BaseSettings):
         "X-API-Key header (or ?api_key=). Leave empty for a local single-user setup.",
     )
 
+    # --- User accounts (dashboard sign-in) ---------------------------------
+    auth_required: bool = Field(
+        default=True,
+        description="When true, every /api route except health, features and /api/auth needs the bearer "
+        "token of a signed-in user (POST /api/auth/login). Set false for scripted single-user setups.",
+    )
+    auth_secret_key: str | None = Field(
+        default=None,
+        description="HMAC key that signs access tokens (HS256). When empty, a random key is generated once "
+        "and kept in <REPOSITORY_WORKSPACE>/.auth-secret so sign-ins survive restarts.",
+    )
+    auth_token_ttl_minutes: int = Field(default=720, description="Lifetime of an access token in minutes.")
+    auth_password_iterations: int = Field(
+        default=600_000,
+        description="PBKDF2-HMAC-SHA256 iterations for new password hashes (OWASP 2023 recommendation).",
+    )
+
     # --- Project phase -----------------------------------------------------
     sentinel_phase: int = Field(
         default=2,
