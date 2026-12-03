@@ -32,6 +32,18 @@ function FactList({ items, empty = 'None recorded.' }) {
   )
 }
 
+// OSV descriptions can run to several screens: show the start, expand on request.
+function Description({ text }) {
+  const [open, setOpen] = useState(false)
+  const long = String(text).length > 600
+  return (
+    <>
+      <p className={`prewrap small${long && !open ? ' clamp' : ''}`}>{text}</p>
+      {long && <button type="button" className="linklike small" onClick={() => setOpen((v) => !v)}>{open ? 'Show less' : 'Show the full advisory text'}</button>}
+    </>
+  )
+}
+
 function ReportView({ findingId }) {
   const [report, setReport] = useState(null)
   const [error, setError] = useState(null)
@@ -208,7 +220,7 @@ export default function Finding() {
             ]}
           />
           {vuln.summary && <p><strong>{vuln.summary}</strong></p>}
-          {vuln.description && <p className="prewrap small">{vuln.description}</p>}
+          {vuln.description && <Description text={vuln.description} />}
           {asList(vuln.affected).length > 0 && (
             <>
               <h3>Affected ranges</h3>

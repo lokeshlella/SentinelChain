@@ -24,6 +24,11 @@ export function badgeClass(value) {
 // "PARTIALLY_VALIDATED" → "Partially validated"; short codes such as "OK" or "PR" stay as they are.
 export function humanize(value) {
   const text = String(value)
+  // lower-case keywords such as "used", "import" or "beyond-depth": capitalise, hyphens become spaces
+  if (/^[a-z][a-z0-9-]*$/.test(text)) {
+    const words = text.replace(/-/g, ' ')
+    return words.charAt(0).toUpperCase() + words.slice(1)
+  }
   if (!/^[A-Z0-9_]+$/.test(text) || text.length <= 2) return text
   const words = text.toLowerCase().split('_').filter(Boolean)
   const out = words.map((w) => (w === 'pr' || w === 'ai' || w === 'osv' ? w.toUpperCase() : w)).join(' ')
@@ -32,7 +37,7 @@ export function humanize(value) {
 
 export default function StatusBadge({ value, fallback = '—', title, raw = false }) {
   const empty = value === null || value === undefined || value === ''
-  const text = empty ? fallback : raw ? String(value) : humanize(value)
+  const text = empty ? humanize(fallback) : raw ? String(value) : humanize(value)
   return (
     <span className={`badge ${badgeClass(value)}`} title={title || (empty ? undefined : String(value))}>
       {text}

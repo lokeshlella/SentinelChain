@@ -120,6 +120,7 @@ p { margin: 0 0 10px; }
 .crumbs a:hover { color: var(--signal-ink); }
 .page-head { display: flex; align-items: center; justify-content: flex-start; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .page-head h1 { margin: 0; }
+h1 .mono { font-size: 0.8em; font-weight: 600; }
 .page-head .grow { min-width: 0; }
 .page-sub { color: var(--muted); margin: 4px 0 0; }
 .muted { color: var(--muted); }
@@ -302,6 +303,8 @@ p { margin: 0 0 10px; }
 .diff-meta { color: var(--muted); font-weight: 600; }
 .diff-ctx { color: var(--text); }
 .jsonblock { margin-top: 10px; }
+.clamp { position: relative; max-height: 9.5em; overflow: hidden; }
+.clamp::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3em; background: linear-gradient(rgba(255, 255, 255, 0), var(--surface)); }
 .jsonblock > .linklike { font-size: 12.5px; color: var(--muted); }
 .upgrade { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: 16px; margin: 2px 0 14px; }
 .upgrade .arrow { margin: 0 10px; color: var(--faint); }
