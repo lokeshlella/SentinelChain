@@ -140,6 +140,7 @@ h1 .mono { font-size: 0.8em; font-weight: 600; }
 .danger-text { color: var(--critical-ink); font-weight: 600; }
 .warn-text { color: var(--high-ink); }
 .prewrap { white-space: pre-wrap; word-break: break-word; }
+.nowrap { white-space: nowrap; }
 .linklike { background: none; border: none; color: var(--signal-ink); cursor: pointer; padding: 0; font: inherit; font-weight: 550; }
 .linklike:hover { text-decoration: underline; }
 .brand-link { color: inherit; text-decoration: none; }

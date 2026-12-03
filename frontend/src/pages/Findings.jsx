@@ -12,6 +12,12 @@ import { currentFindings, isImported } from '../utils/format.js'
 
 const RISKS = ['', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
 
+// "." is the repository root component; long lists are shortened.
+function componentList(components) {
+  const names = components.map((c) => (c === '.' ? 'root' : c))
+  return names.length > 3 ? `${names.slice(0, 3).join(', ')} +${names.length - 3} more` : names.join(', ')
+}
+
 export default function Findings() {
   const { features } = useFeatures()
   const [findings, setFindings] = useState(null)
@@ -78,13 +84,13 @@ export default function Findings() {
               { key: 'finding_id', label: 'Finding', render: (f) => <Link to={`/findings/${f.finding_id}`}>#{f.finding_id}</Link> },
               { key: 'package', label: 'Package', render: (f) => <span className="mono">{f.dependency?.package_name} {f.dependency?.version || f.dependency?.version_spec || ''}</span> },
               { key: 'repo', label: 'Repository', render: (f) => repoName(f) },
-              { key: 'vuln', label: 'Advisory', render: (f) => <span className="mono small">{f.vulnerability?.identifier}</span> },
+              { key: 'vuln', label: 'Advisory', render: (f) => <span className="mono small nowrap">{f.vulnerability?.identifier}</span> },
               { key: 'severity', label: 'Severity', render: (f) => <StatusBadge value={f.vulnerability?.severity} /> },
               { key: 'cvss', label: 'CVSS', className: 'num', render: (f) => f.vulnerability?.cvss_score },
               { key: 'risk', label: 'Risk', render: (f) => <StatusBadge value={f.risk_level} fallback="Unknown" /> },
               features.ai && { key: 'impact', label: 'Impact', render: (f) => f.impact_level ? <StatusBadge value={f.impact_level} /> : null },
               { key: 'usage', label: 'In your code', render: (f) => (isImported(f)
-                ? <span className="usage-yes"><FileSearch size={14} />{f.affected_components.join(', ')}</span>
+                ? <span className="usage-yes"><FileSearch size={14} />{componentList(f.affected_components)}</span>
                 : <span className="usage-no">No direct import</span>) },
             ].filter(Boolean)}
           />

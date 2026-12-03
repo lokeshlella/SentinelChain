@@ -187,7 +187,7 @@ export default function Dashboard() {
                 empty="No findings yet. Run an analysis from a repository page."
                 columns={[
                   { key: 'package', label: 'Package', render: (f) => <Link className="mono" to={`/findings/${f.finding_id}`}>{f.dependency?.package_name} {f.dependency?.version || ''}</Link> },
-                  { key: 'vuln', label: 'Advisory', render: (f) => <span className="mono small">{f.vulnerability?.identifier}</span> },
+                  { key: 'vuln', label: 'Advisory', render: (f) => <span className="mono small nowrap">{f.vulnerability?.identifier}</span> },
                   { key: 'risk', label: 'Risk', render: (f) => <StatusBadge value={f.risk_level} fallback="Unknown" /> },
                   { key: 'usage', label: 'In your code', render: (f) => (isImported(f)
                     ? <span className="usage-yes"><FileSearch size={14} />Imported</span>
