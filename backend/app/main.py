@@ -15,7 +15,7 @@ from app import __version__
 from app.api.openapi import filter_openapi
 from app.api.router import api_router
 from app.core.config import get_settings
-from app.core.exceptions import SentinelError
+from app.core.exceptions import AuthenticationError, SentinelError
 from app.core.features import describe as describe_features
 from app.core.features import enabled_features
 from app.core.logging import configure_logging
@@ -95,6 +95,7 @@ async def api_key_guard(request: Request, call_next):
 async def sentinel_error_handler(_: Request, exc: SentinelError) -> JSONResponse:
     return JSONResponse(
         status_code=exc.status_code,
+        headers={"WWW-Authenticate": "Bearer"} if isinstance(exc, AuthenticationError) else None,
         content={"error": exc.__class__.__name__, "message": exc.message, "details": exc.details},
     )
 

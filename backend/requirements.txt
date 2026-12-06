@@ -23,6 +23,9 @@ PyGithub>=2.3
 # Sandbox
 docker>=7.1
 
+# Authentication (signed access tokens)
+PyJWT>=2.8
+
 # Utilities
 packaging>=24.0
 Jinja2>=3.1

@@ -21,7 +21,7 @@ export default class ErrorBoundary extends Component {
       return (
         <div className="alert error">
           <strong>The page failed to render:</strong> {String(this.state.error?.message || this.state.error)}
-          <div><Link to="/" onClick={() => this.setState({ error: null })}>Back to the dashboard</Link></div>
+          <div><Link to="/dashboard" onClick={() => this.setState({ error: null })}>Back to the dashboard</Link></div>
         </div>
       )
     }

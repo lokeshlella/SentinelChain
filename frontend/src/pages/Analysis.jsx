@@ -68,7 +68,7 @@ export default function Analysis() {
   return (
     <div>
       <p className="crumbs">
-        <Link to="/">Dashboard</Link> › <Link to={`/repositories/${analysis.repository_id}`}>Repository #{analysis.repository_id}{analysis.repository?.name ? ` (${analysis.repository.name})` : ''}</Link> › Analysis #{analysis.analysis_id}
+        <Link to="/dashboard">Dashboard</Link> <span>/</span> <Link to={`/repositories/${analysis.repository_id}`}>{analysis.repository?.name || `Repository #${analysis.repository_id}`}</Link> <span>/</span> Analysis #{analysis.analysis_id}
       </p>
       <div className="page-head">
         <h1>Analysis #{analysis.analysis_id}</h1>
@@ -167,7 +167,7 @@ export default function Analysis() {
         )}
       </Section>
 
-      <p><Link to={`/repositories/${analysis.repository_id}`}>← Back to repository</Link></p>
+      <p><Link to={`/repositories/${analysis.repository_id}`}>Back to repository</Link></p>
     </div>
   )
 }

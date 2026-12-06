@@ -67,7 +67,7 @@ export default function Validation() {
   return (
     <div>
       <p className="crumbs">
-        <Link to="/">Dashboard</Link> › <Link to={`/remediations/${v.remediation_id}`}>Remediation #{v.remediation_id}</Link> › Validation #{v.validation_id}
+        <Link to="/dashboard">Dashboard</Link> <span>/</span> <Link to={`/remediations/${v.remediation_id}`}>Remediation #{v.remediation_id}</Link> <span>/</span> Validation #{v.validation_id}
       </p>
       <div className="page-head">
         <h1>Validation #{v.validation_id}</h1>
@@ -119,12 +119,17 @@ export default function Validation() {
         {steps.some((s) => s.output_tail) && (
           <>
             <h3>Output tails</h3>
-            {steps.filter((s) => s.output_tail).map((s, i) => (
-              <div key={i}>
-                <div className="label">{s.name}</div>
-                <pre className="pre small">{s.output_tail}</pre>
-              </div>
-            ))}
+            {steps.filter((s) => s.output_tail).map((s, i) => {
+              // Long logs (e.g. pip install) start folded; failures and short outputs stay open.
+              const lines = String(s.output_tail).split('\n').length
+              const open = lines <= 12 || String(s.status).toUpperCase() !== 'PASS'
+              return (
+                <details key={i} className="output-tail" open={open}>
+                  <summary>{s.name} <span className="muted small">({lines} {lines === 1 ? 'line' : 'lines'})</span></summary>
+                  <pre className="pre small">{s.output_tail}</pre>
+                </details>
+              )
+            })}
           </>
         )}
       </Section>

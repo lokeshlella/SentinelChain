@@ -26,6 +26,9 @@ os.environ["REPOSITORY_WORKSPACE"] = tempfile.mkdtemp(prefix="sentinel-tests-")
 # .env that sets SENTINEL_PHASE=1 for a demo must not change what the other tests see.
 os.environ["SENTINEL_PHASE"] = "2"
 os.environ["SENTINEL_FEATURES"] = ""
+# The suite exercises the API without signing in; tests/test_auth.py turns the guard on itself.
+os.environ["AUTH_REQUIRED"] = "false"
+os.environ["AUTH_PASSWORD_ITERATIONS"] = "1000"
 
 
 def pytest_collection_modifyitems(config, items):

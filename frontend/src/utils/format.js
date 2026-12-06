@@ -109,3 +109,36 @@ export function aiSummary(ai) {
   out.hasCounters = ['attempted', 'completed', 'failed', 'unavailable', 'skipped'].some((k) => out[k] !== undefined)
   return out
 }
+
+// The analysis that represents each repository now: its newest COMPLETED analysis (as the backend's
+// snapshot_analysis does). Returns the set of those analysis ids.
+export function snapshotAnalysisIds(analyses) {
+  const newest = new Map()
+  for (const a of analyses || []) {
+    if (!a || String(a.status).toUpperCase() !== 'COMPLETED') continue
+    const current = newest.get(a.repository_id)
+    if (current === undefined || a.analysis_id > current) newest.set(a.repository_id, a.analysis_id)
+  }
+  return new Set(newest.values())
+}
+
+// Findings of the repositories' current analyses, most severe first.
+export function currentFindings(findings, analyses) {
+  const ids = snapshotAnalysisIds(analyses)
+  return sortByRisk((findings || []).filter((f) => ids.has(f?.analysis_id)))
+}
+
+// { CRITICAL: n, HIGH: n, ... } of a list of findings.
+export function countByRisk(findings) {
+  const out = {}
+  for (const f of findings || []) {
+    const level = String(f?.risk_level || 'UNKNOWN').toUpperCase()
+    out[level] = (out[level] || 0) + 1
+  }
+  return out
+}
+
+// True when the source-usage scan found files importing the finding's package.
+export function isImported(finding) {
+  return Array.isArray(finding?.affected_components) && finding.affected_components.length > 0
+}

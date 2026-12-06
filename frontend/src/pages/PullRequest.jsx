@@ -32,7 +32,7 @@ export default function PullRequest() {
   return (
     <div>
       <p className="crumbs">
-        <Link to="/">Dashboard</Link> › <Link to="/pull-requests">Pull requests</Link> › <Link to={`/remediations/${pr.remediation_id}`}>Remediation #{pr.remediation_id}</Link> › PR #{pr.pr_id}
+        <Link to="/dashboard">Dashboard</Link> <span>/</span> <Link to="/pull-requests">Pull requests</Link> <span>/</span> <Link to={`/remediations/${pr.remediation_id}`}>Remediation #{pr.remediation_id}</Link> <span>/</span> PR #{pr.pr_id}
       </p>
       <div className="page-head">
         <h1>{pr.title || `Pull request #${pr.pr_id}`}</h1>
